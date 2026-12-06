@@ -5,6 +5,8 @@
 
 #define MAX 3000
 
+void bfs(int start, int (*verbindingen)[MAX], int afstand[]);
+
 int main(void)
 {
     FILE *bestand = fopen("input.txt", "r");
@@ -25,6 +27,7 @@ int main(void)
     }
 
     char regel[100];
+    int bestaat[MAX] = {0};
 
     while (fgets(regel, sizeof(regel), bestand) != NULL)
     {
@@ -41,6 +44,8 @@ int main(void)
 
             if (getal < MAX && getal2 < MAX)
             {
+                bestaat[getal] = 1;
+                bestaat[getal2] = 1;
                 verbindingen[getal][getal2] = 1;
                 verbindingen[getal2][getal] = 1;
             }
@@ -53,20 +58,70 @@ int main(void)
     int wachtrij[MAX];
     int voor = 0;
     int achter = 0;
-
+    int grootste_afstand = 0;
+    int kleinste_afstand = MAX;
+    int middelste_lamp = 0;
     for (int i = 1; i < MAX; i++)
     {
-        afstand[i] = -1;
-        for (int j = i + 1; j < MAX; j++)
+        if (bestaat[i] == 1)
         {
-            if (verbindingen[i][j] == 1)
+            bfs(i, verbindingen, afstand);
+
+            int grootste_afstand = 0;
+
+            for (int j = 1; j < MAX; j++)
             {
-                printf("%d en %d\n", i, j);
+                if (bestaat[j] == 1)
+                {
+                    if (afstand[j] > grootste_afstand)
+                    {
+                        grootste_afstand = afstand[j];
+                    }
+                }
+            }
+            if (grootste_afstand < kleinste_afstand)
+            {
+                kleinste_afstand = grootste_afstand;
+                middelste_lamp = i;
             }
         }
     }
-
+    printf("Middelste lamp: %d\n", middelste_lamp);
+    
     free(verbindingen);
 
     return 0;
 }
+
+void bfs(int start, int (*verbindingen)[MAX], int afstand[])
+{
+    int wachtrij[MAX];
+    int voor = 0;
+    int achter = 0;
+
+    for (int i = 0; i < MAX; i++)
+    {
+        afstand[i] = -1;
+    }
+
+    afstand[start] = 0;
+    wachtrij[achter] = start;
+    achter++;
+
+    while (voor < achter)
+    {
+        int huidige = wachtrij[voor];
+        voor++;
+
+        for (int j = 1; j < MAX; j++)
+        {
+            if (verbindingen[huidige][j] == 1 && afstand[j] == -1){
+                afstand[j] = afstand[huidige] + 1;
+                wachtrij[achter] = j;
+                achter++;
+            }
+
+        }
+    }
+}
+
